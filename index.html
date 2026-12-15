@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Oportunidad por distrito | AI Fácil</title>
+  <style>
+    /* Colores y medidas base del dashboard */
+    :root {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #172b4d;
+      background: #f4f7fb;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      --navy: #12284a;
+      --muted: #5d6b82;
+      --line: #e4eaf2;
+      --red: #b42318;
+      --red-bg: #fff0ee;
+      --yellow: #8a5a00;
+      --yellow-bg: #fff6d8;
+      --green: #087443;
+      --green-bg: #e8f7ef;
+      --blue: #315eea;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; }
+    button, select { font: inherit; }
+    .page { width: min(1160px, calc(100% - 48px)); margin: 0 auto; }
+    .topline { height: 7px; background: linear-gradient(90deg, #315eea 0 38%, #56b6a8 38% 72%, #ffc95c 72%); }
+    header { padding: 48px 0 28px; }
+    .eyebrow { margin: 0 0 12px; color: var(--blue); font-size: .75rem; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+    h1 { max-width: 780px; margin: 0; color: var(--navy); font-size: clamp(2rem, 4.5vw, 3.35rem); line-height: 1.06; letter-spacing: -.045em; }
+    .intro { max-width: 720px; margin: 16px 0 0; color: var(--muted); font-size: 1.05rem; line-height: 1.65; }
+    main { padding-bottom: 46px; }
+    .section { margin-top: 34px; }
+    .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 18px; margin-bottom: 16px; }
+    h2 { margin: 0; color: var(--navy); font-size: 1.2rem; letter-spacing: -.02em; }
+    .section-note { margin: 6px 0 0; color: var(--muted); font-size: .9rem; line-height: 1.45; }
+    .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .card { min-height: 146px; padding: 22px 24px; border: 1px solid var(--line); border-radius: 16px; background: #fff; box-shadow: 0 5px 18px rgb(22 43 77 / 4%); }
+    .card-label { margin: 0; color: var(--muted); font-size: .88rem; font-weight: 650; }
+    .card-value { display: block; margin-top: 14px; color: var(--navy); font-size: clamp(1.8rem, 3vw, 2.45rem); font-weight: 800; letter-spacing: -.045em; line-height: 1; }
+    .card-red { border-top: 4px solid #e05a4f; }
+    .card-blue { border-top: 4px solid var(--blue); }
+    .card-amber { border-top: 4px solid #e6aa28; }
+    .chart-card, .table-card { overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: #fff; box-shadow: 0 5px 18px rgb(22 43 77 / 4%); }
+    .chart-card { padding: 22px 24px 18px; }
+    .chart-list { display: grid; gap: 14px; margin: 20px 0 0; padding: 0; list-style: none; }
+    .bar-row { display: grid; grid-template-columns: minmax(120px, 215px) minmax(60px, 1fr) 92px; align-items: center; gap: 14px; }
+    .bar-name { overflow: hidden; color: #34445d; font-size: .9rem; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+    .bar-track { height: 12px; overflow: hidden; border-radius: 999px; background: #f1dedd; }
+    .bar-fill { display: block; height: 100%; min-width: 3px; border-radius: inherit; background: linear-gradient(90deg, #e9796d, #c7362c); }
+    .bar-value { color: #34445d; font-size: .86rem; font-variant-numeric: tabular-nums; font-weight: 750; text-align: right; }
+    .chart-empty { margin: 10px 0 0; color: var(--muted); }
+    .filter-label { display: flex; align-items: center; gap: 9px; color: #34445d; font-size: .88rem; font-weight: 700; }
+    select { min-height: 42px; padding: 0 36px 0 12px; border: 1px solid #cdd6e3; border-radius: 9px; color: var(--navy); background: #fff; cursor: pointer; }
+    select:focus-visible, button:focus-visible { outline: 3px solid #92aaff; outline-offset: 2px; }
+    .table-scroll { overflow-x: auto; overscroll-behavior-inline: contain; }
+    table { width: 100%; border-collapse: collapse; font-size: .9rem; text-align: left; }
+    thead { background: #f7f9fc; }
+    th { padding: 13px 16px; color: #53627a; font-size: .73rem; font-weight: 800; letter-spacing: .055em; text-transform: uppercase; white-space: nowrap; }
+    td { padding: 14px 16px; border-top: 1px solid #edf0f5; color: #34445d; white-space: nowrap; }
+    tbody tr:hover { background: #fafbfe; }
+    .numeric { font-variant-numeric: tabular-nums; text-align: right; }
+    .district-name { color: var(--navy); font-weight: 720; }
+    .badge { display: inline-flex; align-items: center; gap: 6px; padding: 6px 9px; border-radius: 999px; font-size: .77rem; font-weight: 750; }
+    .badge-red { color: var(--red); background: var(--red-bg); }
+    .badge-yellow { color: var(--yellow); background: var(--yellow-bg); }
+    .badge-green { color: var(--green); background: var(--green-bg); }
+    .table-foot { display: flex; justify-content: space-between; gap: 12px; padding: 13px 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: .82rem; }
+    .message { margin: 24px 0 0; padding: 16px 18px; border: 1px solid #f2c6c2; border-radius: 12px; color: #74221b; background: #fff3f1; line-height: 1.55; }
+    .message[hidden] { display: none; }
+    .loading { padding: 18px 0; color: var(--muted); }
+    footer { padding: 24px 0 36px; border-top: 1px solid var(--line); color: var(--muted); font-size: .84rem; line-height: 1.65; }
+    footer p { margin: 4px 0; }
+    footer strong { color: #34445d; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    @media (max-width: 700px) {
+      .page { width: min(100% - 32px, 560px); }
+      header { padding: 34px 0 18px; }
+      .intro { font-size: .97rem; }
+      .section { margin-top: 28px; }
+      .cards { grid-template-columns: 1fr; gap: 10px; }
+      .card { min-height: 0; padding: 17px 18px; }
+      .card-value { margin-top: 9px; font-size: 2rem; }
+      .section-heading { align-items: start; flex-direction: column; }
+      .chart-card { padding: 18px 15px; }
+      .bar-row { grid-template-columns: minmax(88px, 1.2fr) minmax(48px, 1fr) 75px; gap: 8px; }
+      .bar-name { font-size: .79rem; }
+      .bar-value { font-size: .77rem; }
+      table { min-width: 760px; }
+      .table-foot { flex-direction: column; }
+      .filter-label { width: 100%; justify-content: space-between; }
+      select { min-width: 150px; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .bar-fill { transition: width .35s ease; }
+      tbody tr { transition: background-color .15s ease; }
+    }
+  </style>
+  <!-- La clave se mantiene fuera del HTML y se carga desde el archivo local de configuración. -->
+  <script src="./config.js"></script>
+</head>
+<body>
+  <div class="topline" aria-hidden="true"></div>
+  <div class="page">
+    <header>
+      <p class="eyebrow">AI Fácil · Lima Metropolitana y Callao</p>
+      <h1>¿Dónde está el público potencial de AI Fácil?</h1>
+      <p class="intro">Explora el público potencial estimado y la penetración de clientes por distrito para identificar dónde hay más oportunidad de crecimiento.</p>
+    </header>
+
+    <main>
+      <section class="section" aria-labelledby="indicadores-titulo">
+        <div class="section-heading">
+          <div><h2 id="indicadores-titulo">La oportunidad en cifras</h2><p class="section-note">Resumen de los distritos incluidos en el análisis.</p></div>
+        </div>
+        <div class="cards" aria-live="polite">
+          <article class="card card-blue"><p class="card-label">Público potencial total</p><strong class="card-value" id="total-potencial">—</strong></article>
+          <article class="card card-blue"><p class="card-label">Clientes totales</p><strong class="card-value" id="total-clientes">—</strong></article>
+          <article class="card card-red"><p class="card-label">Distritos con semáforo rojo</p><strong class="card-value" id="total-rojos">—</strong></article>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="grafico-titulo">
+        <div class="section-heading">
+          <div><h2 id="grafico-titulo">Distritos con mayor público potencial</h2><p class="section-note">Los 10 distritos en rojo con mayor público potencial estimado.</p></div>
+        </div>
+        <div class="chart-card">
+          <ol class="chart-list" id="grafico" aria-label="Gráfico de barras: 10 distritos con oportunidad y mayor público potencial"></ol>
+          <p class="chart-empty" id="grafico-vacio" hidden>No hay distritos de oportunidad para mostrar.</p>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="tabla-titulo">
+        <div class="section-heading">
+          <div><h2 id="tabla-titulo">Detalle por distrito</h2><p class="section-note">Ordenado desde la menor penetración. Elige una provincia para filtrar.</p></div>
+          <label class="filter-label" for="filtro-provincia">Provincia
+            <select id="filtro-provincia"><option value="Todas">Todas</option><option value="Lima">Lima</option><option value="Callao">Callao</option></select>
+          </label>
+        </div>
+        <div class="table-card">
+          <div class="table-scroll" role="region" aria-label="Tabla de oportunidades por distrito" tabindex="0">
+            <table>
+              <thead><tr><th scope="col">Distrito</th><th scope="col">Provincia</th><th scope="col" class="numeric">Público potencial</th><th scope="col" class="numeric">Clientes</th><th scope="col" class="numeric">Penetración / 10 mil</th><th scope="col">Semáforo</th></tr></thead>
+              <tbody id="filas-distritos"><tr><td colspan="6" class="loading">Cargando datos…</td></tr></tbody>
+            </table>
+          </div>
+          <div class="table-foot"><span id="conteo-distritos">Consultando distritos…</span><span>Penetración expresada por cada 10 mil personas.</span></div>
+        </div>
+      </section>
+      <div id="mensaje" class="message" role="alert" hidden></div>
+    </main>
+
+    <footer>
+      <p><strong>Fuente:</strong> Censos Nacionales de Población y Vivienda 2025, INEI.</p>
+      <p><strong>Nota:</strong> Los clientes son sintéticos y se usan solo con fines demostrativos.</p>
+      <p><strong>Supuesto de público potencial:</strong> población de 15 años a más multiplicada por el porcentaje de hogares con internet fijo.</p>
+      <p>Semáforo por tercil de penetración: 🔴 oportunidad · 🟡 por reforzar · 🟢 cubierto.</p>
+    </footer>
+  </div>
+
+  <script>
+    // Formatea los valores con convenciones numéricas en español.
+    const formatoEntero = new Intl.NumberFormat('es-PE', { maximumFractionDigits: 0 });
+    const formatoDecimal = new Intl.NumberFormat('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const elementos = {
+      potencial: document.getElementById('total-potencial'),
+      clientes: document.getElementById('total-clientes'),
+      rojos: document.getElementById('total-rojos'),
+      grafico: document.getElementById('grafico'),
+      graficoVacio: document.getElementById('grafico-vacio'),
+      filas: document.getElementById('filas-distritos'),
+      filtro: document.getElementById('filtro-provincia'),
+      conteo: document.getElementById('conteo-distritos'),
+      mensaje: document.getElementById('mensaje')
+    };
+    let distritos = [];
+
+    // Convierte con seguridad los valores numéricos de la vista.
+    function numero(valor) {
+      if (valor === null || valor === undefined || valor === '') return null;
+      const resultado = Number(valor);
+      return Number.isFinite(resultado) ? resultado : null;
+    }
+
+    // Devuelve el texto y estilo del semáforo asociado al tercil.
+    function semaforo(tercil) {
+      const valor = Number(tercil);
+      if (valor === 1) return { texto: '🔴 Oportunidad', clase: 'badge-red' };
+      if (valor === 2) return { texto: '🟡 Por reforzar', clase: 'badge-yellow' };
+      if (valor === 3) return { texto: '🟢 Cubierto', clase: 'badge-green' };
+      return { texto: 'Sin clasificar', clase: 'badge-yellow' };
+    }
+
+    // Construye celdas de texto sin interpretar datos de la API como HTML.
+    function agregarCelda(fila, valor, clase = '') {
+      const celda = document.createElement('td');
+      if (clase) celda.className = clase;
+      celda.textContent = valor;
+      fila.append(celda);
+      return celda;
+    }
+
+    // Renderiza la tabla ordenada por penetración ascendente.
+    function renderizarTabla() {
+      const provincia = elementos.filtro.value;
+      const visibles = distritos
+        .filter((d) => provincia === 'Todas' || d.provincia === provincia)
+        .slice()
+        .sort((a, b) => (numero(a.penetracion_x10mil) ?? Infinity) - (numero(b.penetracion_x10mil) ?? Infinity));
+      elementos.filas.replaceChildren();
+      if (visibles.length === 0) {
+        const fila = document.createElement('tr');
+        const celda = agregarCelda(fila, 'No hay distritos para este filtro.');
+        celda.colSpan = 6;
+        celda.className = 'loading';
+        elementos.filas.append(fila);
+      } else {
+        visibles.forEach((d) => {
+          const fila = document.createElement('tr');
+          agregarCelda(fila, d.distrito ?? '—', 'district-name');
+          agregarCelda(fila, d.provincia ?? '—');
+          const publico = numero(d.publico_potencial);
+          const clientes = numero(d.clientes);
+          const penetracion = numero(d.penetracion_x10mil);
+          agregarCelda(fila, publico === null ? '—' : formatoEntero.format(publico), 'numeric');
+          agregarCelda(fila, clientes === null ? '—' : formatoEntero.format(clientes), 'numeric');
+          agregarCelda(fila, penetracion === null ? '—' : formatoDecimal.format(penetracion), 'numeric');
+          const celdaSemaforo = document.createElement('td');
+          const estado = semaforo(d.tercil);
+          const insignia = document.createElement('span');
+          insignia.className = `badge ${estado.clase}`;
+          insignia.textContent = estado.texto;
+          celdaSemaforo.append(insignia);
+          fila.append(celdaSemaforo);
+          elementos.filas.append(fila);
+        });
+      }
+      elementos.conteo.textContent = `${formatoEntero.format(visibles.length)} de ${formatoEntero.format(distritos.length)} distritos`;
+    }
+
+    // Dibuja barras proporcionales usando solo elementos HTML y CSS.
+    function renderizarGrafico() {
+      const rojos = distritos
+        .filter((d) => Number(d.tercil) === 1)
+        .sort((a, b) => (numero(b.publico_potencial) ?? 0) - (numero(a.publico_potencial) ?? 0))
+        .slice(0, 10);
+      elementos.grafico.replaceChildren();
+      elementos.graficoVacio.hidden = rojos.length > 0;
+      const maximo = Math.max(0, ...rojos.map((d) => numero(d.publico_potencial) ?? 0));
+      rojos.forEach((d) => {
+        const fila = document.createElement('li');
+        fila.className = 'bar-row';
+        const nombre = document.createElement('span');
+        nombre.className = 'bar-name';
+        nombre.textContent = `${d.distrito ?? '—'}, ${d.provincia ?? '—'}`;
+        const pista = document.createElement('span');
+        pista.className = 'bar-track';
+        pista.setAttribute('aria-hidden', 'true');
+        const barra = document.createElement('span');
+        barra.className = 'bar-fill';
+        const valor = numero(d.publico_potencial) ?? 0;
+        barra.style.width = `${maximo > 0 ? Math.max(1, valor / maximo * 100) : 0}%`;
+        pista.append(barra);
+        const etiqueta = document.createElement('span');
+        etiqueta.className = 'bar-value';
+        etiqueta.textContent = formatoEntero.format(valor);
+        fila.append(nombre, pista, etiqueta);
+        elementos.grafico.append(fila);
+      });
+    }
+
+    // Lee únicamente la vista oportunidad_distrito de Supabase.
+    async function cargarDatos() {
+      try {
+        const urlConfigurada = typeof SUPABASE_URL !== 'undefined' ? SUPABASE_URL : window.SUPABASE_URL;
+        const claveConfigurada = typeof SUPABASE_KEY !== 'undefined' ? SUPABASE_KEY : window.SUPABASE_KEY;
+        if (!urlConfigurada || !claveConfigurada) {
+          throw new Error('No se encontró SUPABASE_URL o SUPABASE_KEY. Revisa que config.js exista en la carpeta webapp y defina ambas variables.');
+        }
+        const base = String(urlConfigurada).replace(/\/+$/, '');
+        const columnas = 'ubigeo,distrito,provincia,publico_potencial,clientes,penetracion_x10mil,tercil';
+        const respuesta = await fetch(`${base}/rest/v1/oportunidad_distrito?select=${columnas}`, {
+          headers: {
+            apikey: claveConfigurada,
+            Authorization: `Bearer ${claveConfigurada}`
+          }
+        });
+        if (!respuesta.ok) {
+          let detalle = '';
+          try {
+            const cuerpo = await respuesta.json();
+            detalle = cuerpo.message || cuerpo.details || cuerpo.hint || '';
+          } catch { /* La respuesta puede no contener JSON. */ }
+          throw new Error(`Supabase respondió ${respuesta.status}${detalle ? `: ${detalle}` : ''}. Revisa la URL, la clave publicable, los permisos y las políticas de acceso.`);
+        }
+        const datos = await respuesta.json();
+        if (!Array.isArray(datos)) throw new Error('La respuesta de Supabase no tiene el formato esperado.');
+        distritos = datos;
+        const sumaPotencial = distritos.reduce((suma, d) => suma + (numero(d.publico_potencial) ?? 0), 0);
+        const sumaClientes = distritos.reduce((suma, d) => suma + (numero(d.clientes) ?? 0), 0);
+        const rojos = distritos.filter((d) => Number(d.tercil) === 1).length;
+        elementos.potencial.textContent = formatoEntero.format(sumaPotencial);
+        elementos.clientes.textContent = formatoEntero.format(sumaClientes);
+        elementos.rojos.textContent = formatoEntero.format(rojos);
+        renderizarGrafico();
+        renderizarTabla();
+      } catch (error) {
+        elementos.filas.replaceChildren();
+        const fila = document.createElement('tr');
+        const celda = agregarCelda(fila, 'No fue posible cargar los datos.');
+        celda.colSpan = 6;
+        celda.className = 'loading';
+        elementos.filas.append(fila);
+        elementos.conteo.textContent = 'Datos no disponibles';
+        elementos.mensaje.textContent = `No se pudieron cargar los datos. ${error instanceof Error ? error.message : 'Ocurrió un error inesperado.'}`;
+        elementos.mensaje.hidden = false;
+      }
+    }
+
+    // Actualiza la tabla cada vez que cambia el filtro de provincia.
+    elementos.filtro.addEventListener('change', renderizarTabla);
+    cargarDatos();
+  </script>
+</body>
+</html>
